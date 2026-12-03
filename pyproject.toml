@@ -123,6 +123,16 @@ pytest-rhiza = "pytest-rhiza==0.6.0"
 # mkdocstrings/griffe imports tinycta.hyper, and tinycta.linalg pulls in cvx-linalg.
 mkdocs-extra-packages = ["mkdocstrings[python]", ".[hyper]"]
 
+# scipy is BSD-3-Clause, but its wheel's License metadata is the whole bundled LICENSES
+# text, which includes the vendored libgfortran/libquadmath runtime -- "GPL-3.0-or-later
+# WITH GCC-exception-3.1" and "LGPL-2.1-or-later".
+# `--fail-on=GPL;LGPL;AGPL --partial-match` matches those substrings and fails the
+# `license` gate. That is no copyleft obligation -- the GCC runtime exception permits
+# linking non-GPL code -- so this is a false positive: exempt scipy by name rather than
+# loosening the fail-on list.
+# rhiza-task still appends `docutils` itself because marimo is in the task registry.
+license-ignore-packages = ["scipy"]
+
 # Not set, on purpose — the make layer's value already equals the rhiza-task default,
 # so pinning it here would only create a second place to drift:
 #   source-folder ("src"), tests-folder ("tests"), marimo-folder ("docs/notebooks"),
@@ -131,9 +141,6 @@ mkdocs-extra-packages = ["mkdocstrings[python]", ".[hyper]"]
 #   uv-sync-args ("--all-extras --all-groups"), license-fail-on ("GPL;LGPL;AGPL").
 # ci-os-matrix is deliberately NOT set: .rhiza/.env carried a comment explaining that
 #   rhiza_ci.yml exports the matrix per caller, and pinning it here defeats that.
-# license-ignore-packages stays empty: the make layer's only entry was `+= docutils` from
-#   the template's own marimo.mk, and rhiza-task appends docutils itself when marimo is
-#   in the task registry.
 # rhiza-checks stays unset: the make layer accumulated five checks via `RHIZA_CHECKS +=`
 #   across python.mk/quality.mk/test.mk, and rhiza-task derives exactly those five from
 #   the layer set. Verified identical.
