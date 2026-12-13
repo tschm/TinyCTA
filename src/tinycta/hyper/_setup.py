@@ -4,8 +4,8 @@ import os
 from pathlib import Path
 from typing import Any, NamedTuple
 
-import yaml
-from loguru import logger
+# pyyaml and loguru come from the optional ``hyper`` extra. They are imported where
+# they are used, so ``import tinycta.hyper`` works on a bare install.
 
 _FILE_SINKS: dict[str, int] = {}
 
@@ -43,6 +43,8 @@ class ExperimentConfig(NamedTuple):
 
 def _load_yaml(path: Path) -> dict[str, Any]:
     """Load a YAML file, returning an empty dict if the file does not exist."""
+    import yaml
+
     if not path.exists():
         return {}
     with open(path) as f:
@@ -104,6 +106,8 @@ def _output_dir(base: Path, data: dict[str, Any], name: str) -> Path:
 
 def _ensure_sink(log_path: Path) -> None:
     """Register a loguru file sink for ``log_path`` once, keyed by its resolved path."""
+    from loguru import logger
+
     key = str(log_path.resolve())
     if key not in _FILE_SINKS:
         _FILE_SINKS[key] = logger.add(log_path)
@@ -157,6 +161,8 @@ def get_config(name: str, config_path: Path | str | None = None) -> ExperimentCo
         ...         print("escaping output_path rejected")
         escaping output_path rejected
     """
+    from loguru import logger
+
     config_path = Path(config_path) if config_path else Path.cwd() / "config.yml"
     cfg = _load_yaml(config_path)
     base = _resolve_base(config_path)
