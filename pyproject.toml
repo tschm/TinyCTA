@@ -28,9 +28,10 @@ dependencies = [
 # Hyperparameter-optimisation and notebook-experiment layer (tinycta.hyper).
 # Install with: pip install tinycta[hyper]
 hyper = [
-    "jquantstats>=0.9.6",
     "loguru>=0.7.3",
     "optuna>=4.8.0",
+    # optuna.visualization (Study.plot) renders with plotly.
+    "plotly>=6.0.0",
     "pyyaml>=6.0.3",
 ]
 
@@ -52,9 +53,10 @@ dev = [
 # {include-group = ...} entry, which the legacy TOML parser used by mutmut cannot
 # parse when mixed with string requirements in the same array.
 hyper = [
-    "jquantstats>=0.9.6",
     "loguru>=0.7.3",
     "optuna>=4.8.0",
+    # optuna.visualization (Study.plot) renders with plotly.
+    "plotly>=6.0.0",
     "pyyaml>=6.0.3",
 ]
 test = [
@@ -145,6 +147,10 @@ license-ignore-packages = ["scipy"]
 #   across python.mk/quality.mk/test.mk, and rhiza-task derives exactly those five from
 #   the layer set. Verified identical.
 # layers stays unset: it is detected from the manifests present, and resolves to "python".
+
+[tool.deptry.per_rule_ignores]
+# plotly is never imported here: optuna.visualization (Study.plot) loads it at runtime.
+DEP002 = ["plotly"]
 
 [tool.deptry.package_module_name_map]
 cvx-linalg = "cvx"

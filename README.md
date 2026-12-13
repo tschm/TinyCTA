@@ -182,7 +182,7 @@ from tinycta.hyper import optimize
 def suggest_portfolio(trial):
     fast = trial.suggest_int("fast", 2, 20)
     slow = trial.suggest_int("slow", fast + 1, 100)
-    # ... build and return a jquantstats Portfolio from the suggested params ...
+    # ... build and return a portfolio exposing .stats.sharpe() (e.g. jquantstats) ...
     return build_portfolio(fast, slow)
 
 

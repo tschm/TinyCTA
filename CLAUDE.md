@@ -93,7 +93,7 @@ outside `hyper/` breaks `pip install tinycta` — this is why `_kernel.py` does 
 import declared anywhere in the manifest, including in an extra.
 
 Hyper extra (`pip install "tinycta[hyper]"`, required by `tinycta.hyper` only):
-`jquantstats`, `loguru`, `optuna`, `pyyaml`
+`loguru`, `optuna`, `plotly`, `pyyaml`
 
 Dev: `pre-commit`, `marimo`, `pandas`, `pandas-stubs`, `types-PyYAML`
 

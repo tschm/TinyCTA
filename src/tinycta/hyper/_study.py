@@ -5,14 +5,35 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 
-# optuna, jquantstats and loguru come from the optional ``hyper`` extra. They are
-# imported where they are used, so ``import tinycta`` and ``import tinycta.hyper``
-# work on a bare install; only calling into this module needs the extra.
+# optuna and loguru come from the optional ``hyper`` extra. They are imported where
+# they are used, so ``import tinycta`` and ``import tinycta.hyper`` work on a bare
+# install; only calling into this module needs the extra.
 if TYPE_CHECKING:
     import optuna
-    from jquantstats import Portfolio
+
+
+@runtime_checkable
+class SharpeStats(Protocol):
+    """Statistics object exposing a Sharpe ratio."""
+
+    def sharpe(self) -> Any:
+        """Return the Sharpe ratio: a float, or a dict with a ``returns`` key."""
+        ...
+
+
+@runtime_checkable
+class Portfolio(Protocol):
+    """Anything with ``.stats.sharpe()``, such as a ``jquantstats`` ``Portfolio``.
+
+    Matched structurally, so tinycta does not depend on any portfolio library.
+    """
+
+    @property
+    def stats(self) -> SharpeStats:
+        """Return the portfolio's statistics."""
+        ...
 
 
 @dataclass(frozen=True)
@@ -163,7 +184,7 @@ def optimize(
         >>> from types import SimpleNamespace
         >>> from tinycta.hyper import optimize
 
-        Any object exposing ``.stats.sharpe()`` works here; in real use that is a
+        Any object exposing ``.stats.sharpe()`` works here, for instance a
         ``jquantstats`` ``Portfolio`` built from the strategy's returns:
 
         >>> def portfolio(sharpe):
