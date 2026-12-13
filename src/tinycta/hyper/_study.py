@@ -5,11 +5,35 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 
-import optuna
-from jquantstats import Portfolio
-from loguru import logger
+# optuna and loguru come from the optional ``hyper`` extra. They are imported where
+# they are used, so ``import tinycta`` and ``import tinycta.hyper`` work on a bare
+# install; only calling into this module needs the extra.
+if TYPE_CHECKING:
+    import optuna
+
+
+@runtime_checkable
+class SharpeStats(Protocol):
+    """Statistics object exposing a Sharpe ratio."""
+
+    def sharpe(self) -> Any:
+        """Return the Sharpe ratio: a float, or a dict with a ``returns`` key."""
+        ...
+
+
+@runtime_checkable
+class Portfolio(Protocol):
+    """Anything with ``.stats.sharpe()``, such as a ``jquantstats`` ``Portfolio``.
+
+    Matched structurally, so tinycta does not depend on any portfolio library.
+    """
+
+    @property
+    def stats(self) -> SharpeStats:
+        """Return the portfolio's statistics."""
+        ...
 
 
 @dataclass(frozen=True)
@@ -70,6 +94,8 @@ class Study:
     @classmethod
     def from_optuna(cls, s: optuna.Study) -> Study:
         """Wrap a completed optuna.Study in a frozen Study."""
+        import optuna
+
         n_completed = sum(1 for t in s.trials if t.state == optuna.trial.TrialState.COMPLETE)
         if n_completed == 0:
             best_params, best_value = {}, float("nan")
@@ -85,6 +111,9 @@ class Study:
 
     def plot(self, output_dir: Path) -> None:
         """Write Optuna visualisation plots to output_dir (HTML, PNG if kaleido available)."""
+        import optuna
+        from loguru import logger
+
         output_dir.mkdir(parents=True, exist_ok=True)
         figures = {
             "optuna_history": optuna.visualization.plot_optimization_history(self.optuna_study),
@@ -103,6 +132,8 @@ class Study:
 
 def _sharpe(portfolio: Portfolio) -> float:
     """Compute Sharpe ratio, raising TrialPruned if the result is NaN or None."""
+    import optuna
+
     result = portfolio.stats.sharpe()
     sharpe = result["returns"] if isinstance(result, dict) else float(result)
     if sharpe is None or sharpe != sharpe:
@@ -118,6 +149,8 @@ def _run_study(
     name: str | None = None,
 ) -> optuna.Study:
     """Create and run an Optuna study, returning the optuna.Study."""
+    import optuna
+
     optuna.logging.set_verbosity(optuna.logging.WARNING)
     s = optuna.create_study(direction="maximize", sampler=optuna.samplers.TPESampler(seed=seed), study_name=name)
     s.optimize(objective, n_trials=n_trials, show_progress_bar=False)
@@ -151,7 +184,7 @@ def optimize(
         >>> from types import SimpleNamespace
         >>> from tinycta.hyper import optimize
 
-        Any object exposing ``.stats.sharpe()`` works here; in real use that is a
+        Any object exposing ``.stats.sharpe()`` works here, for instance a
         ``jquantstats`` ``Portfolio`` built from the strategy's returns:
 
         >>> def portfolio(sharpe):
@@ -172,6 +205,8 @@ def optimize(
         >>> repeat.best_params == study.best_params
         True
     """
+    from loguru import logger
+
     s = _run_study(_build_objective(suggest_portfolio_fn), n_trials=n_trials, seed=seed)
     study = Study.from_optuna(s)
     logger.info(str(study))

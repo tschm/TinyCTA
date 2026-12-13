@@ -1,6 +1,6 @@
 # Hyperparameter Optimisation with `tinycta.hyper`
 
-The `tinycta.hyper` module provides a thin wrapper around [Optuna](https://optuna.org/) for tuning the parameters of a CTA position-suggestion function against historical prices. The objective metric is the **Sharpe ratio** of the resulting portfolio, computed via `jquantstats`.
+The `tinycta.hyper` module provides a thin wrapper around [Optuna](https://optuna.org/) for tuning the parameters of a CTA position-suggestion function against historical prices. The objective metric is the **Sharpe ratio** of the resulting portfolio, read from its `.stats.sharpe()`.
 
 ---
 
@@ -22,7 +22,7 @@ from tinycta.hyper import Study, optimize
 
 ### 1. Write a portfolio-suggestion function
 
-The function receives an `optuna.Trial` (for sampling hyperparameters) and must return a `jquantstats.Portfolio`. All data loading and position construction are the caller's responsibility — capture `prices` in a closure.
+The function receives an `optuna.Trial` (for sampling hyperparameters) and must return a portfolio exposing `.stats.sharpe()`, such as a `jquantstats.Portfolio` (install `jquantstats` yourself; tinycta does not depend on it). All data loading and position construction are the caller's responsibility — capture `prices` in a closure.
 
 ```python
 import polars as pl
@@ -152,7 +152,7 @@ study = optimize(suggest_positions, prices, n_trials=200, seed=0)
 | Package | Role |
 |---|---|
 | `optuna` | Bayesian optimisation engine |
+| `plotly` | Rendering for `Study.plot` (via `optuna.visualization`) |
 | `polars` | Price DataFrame format |
-| `jquantstats` | Portfolio construction and Sharpe computation |
 | `loguru` | Structured file logging in `get_config` |
 | `pyyaml` | YAML config loading |

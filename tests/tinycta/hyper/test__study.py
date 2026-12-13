@@ -10,7 +10,7 @@ import optuna
 import pytest
 
 from tinycta.hyper import Study, optimize
-from tinycta.hyper._study import _build_objective, _run_study, _sharpe
+from tinycta.hyper._study import Portfolio, SharpeStats, _build_objective, _run_study, _sharpe
 
 
 def _dummy_objective(trial) -> float:
@@ -21,7 +21,7 @@ def _dummy_objective(trial) -> float:
 
 
 class _FakeStats:
-    """Minimal stand-in for jquantstats stats exposing sharpe()."""
+    """Minimal stats object exposing sharpe(), as a jquantstats Portfolio's stats do."""
 
     def __init__(self, value: float | dict) -> None:
         self._value = value
@@ -376,3 +376,27 @@ class TestStudy:
         assert study.n_trials == 10
         assert study.n_completed == len(completed)
         assert study.n_completed <= study.n_trials
+
+
+class TestSharpeStats:
+    """The structural contract for a portfolio's statistics: a ``sharpe()`` method."""
+
+    def test_an_object_with_sharpe_matches(self):
+        """Any object with a ``sharpe`` method satisfies the protocol."""
+        assert isinstance(_FakeStats(1.0), SharpeStats)
+
+    def test_an_object_without_sharpe_does_not_match(self):
+        """An object lacking ``sharpe`` is rejected."""
+        assert not isinstance(object(), SharpeStats)
+
+
+class TestPortfolio:
+    """The structural contract optimize relies on, in place of a jquantstats dependency."""
+
+    def test_an_object_with_stats_matches(self):
+        """Any object exposing ``.stats`` satisfies the protocol; no portfolio library needed."""
+        assert isinstance(_FakePortfolio(1.0), Portfolio)
+
+    def test_an_object_without_stats_does_not_match(self):
+        """An object lacking ``.stats`` is rejected."""
+        assert not isinstance(object(), Portfolio)
