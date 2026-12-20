@@ -99,4 +99,5 @@ def shrink2id(matrix: np.ndarray, lamb: float = 1.0) -> np.ndarray:
         array([[1. , 0.4],
                [0.4, 1. ]])
     """
-    return matrix * lamb + (1 - lamb) * np.eye(N=matrix.shape[0])
+    shrunk: np.ndarray = matrix * lamb + (1 - lamb) * np.eye(N=matrix.shape[0])
+    return shrunk
