@@ -87,11 +87,12 @@ def _risk_position(corr: np.ndarray, mu_row: np.ndarray, mask: np.ndarray, shrin
         array([1.])
     """
     matrix = _shrink2id(corr, lamb=shrink)[np.ix_(mask, mask)]
-    expected_mu = np.nan_to_num(mu_row[mask])
+    expected_mu: np.ndarray = np.nan_to_num(mu_row[mask])
     denom = _inv_a_norm(expected_mu, matrix)
     if denom is None or not np.isfinite(denom) or _denominator_is_degenerate(denom) or np.allclose(expected_mu, 0.0):
         return np.zeros_like(expected_mu)
-    return _solve(matrix, expected_mu) / denom
+    position: np.ndarray = _solve(matrix, expected_mu) / denom
+    return position
 
 
 def _update_profit_variance(
