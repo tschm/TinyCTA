@@ -84,7 +84,7 @@ portfolio-returning function scored by Sharpe ratio and returns a frozen `Study`
 ## Dependencies
 
 Core (`[project].dependencies`, what `pip install tinycta` provides): `cvx-linalg`,
-`numpy>=2.0.0`, `polars>=1.43.0`, `pydantic`
+`numpy>=2.0.0`, `polars>=2.0.0`, `pydantic`
 
 **Everything on the core import path must import only these four.** `tinycta.engine`
 imports `tinycta._kernel` at module level, so an import from the `hyper` extra anywhere
